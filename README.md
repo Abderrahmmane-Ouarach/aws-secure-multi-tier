@@ -8,42 +8,9 @@ and the **Security pillar** of the AWS Well-Architected Framework.
 
 ## Architecture
 
-```mermaid
-flowchart TB
-  users(["Users"]) --> waf["WAF + Shield Standard"]
-  waf --> alb["ALB (public subnets)"]
+![Architecture diagram](architecture.png)
 
-  subgraph VPC["VPC"]
-    alb --> app["App tier: EC2 + Auto Scaling (private subnets)"]
-    app --> rds[("RDS MySQL, encrypted (private subnets)")]
-  end
-
-  kms["KMS customer managed key (automatic rotation)"]
-  kms -. encrypts .-> rds
-  kms -. encrypts .-> ebs["EBS volumes (encryption by default)"]
-  kms -. encrypts .-> s3["S3 bucket (SSE-KMS, TLS only)"]
-  kms -. encrypts .-> secret["Secrets Manager"]
-  kms -. encrypts .-> trailbucket["CloudTrail log bucket"]
-  app --- ebs
-
-  secret -->|"rotation Lambda"| rds
-  cloudtrail["CloudTrail (multi-region, log file validation)"] --> trailbucket
-
-  config["AWS Config (records all resources)"] --> rule["Config rule: restricted-ssh"]
-  rule --> ssm["SSM Automation: auto-remediation"]
-
-  iam["IAM roles + permission boundary"]
-  scp["SCP: deny root user"]
-  guard["GuardDuty"] --> hub["Security Hub (CIS, FSBP)"]
-  config --> hub
-
-  classDef doc stroke-dasharray: 5 5,color:#777;
-  class alb,app,waf,guard,hub,scp doc
-```
-
-Dashed boxes are part of the reference design but were **not deployed** in the lab (see the status table).
-
-> To redraw this in draw.io or Lucidchart, follow the same boxes and arrows and export the image into `docs/architecture.png`.
+Legend: solid lines are traffic and data flow, dotted red lines are encryption with the KMS key, and dashed gray lines and labels mark parts of the design that were **not deployed** in the lab (see the status table below).
 
 ## Status: what is deployed and what is documented
 
@@ -126,6 +93,6 @@ Delete after testing: RDS instance, rotation Lambda stack and VPC interface endp
 ```
 README.md
 scp-deny-root.json
-docs/architecture.png          
+architecture.png
 docs/screenshots/
 ```
